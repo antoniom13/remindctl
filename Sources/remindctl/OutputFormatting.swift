@@ -52,7 +52,8 @@ enum OutputRenderer {
     case .standard:
       let due = reminder.dueDate.map { DateParsing.formatDisplay($0) } ?? "no due date"
       let tagStr = reminder.tags.isEmpty ? "" : " [\(reminder.tags.map { "#\($0)" }.joined(separator: " "))]"
-      Swift.print("✓ \(reminder.displayTitle)\(tagStr) [\(reminder.listName)] — \(due)")
+      let alarmStr = reminder.alarms.isEmpty ? "" : " [\(reminder.alarms.map { formatAlarm($0) }.joined(separator: ", "))]"
+      Swift.print("✓ \(reminder.displayTitle)\(tagStr) [\(reminder.listName)] — \(due)\(alarmStr)")
     case .plain:
       Swift.print(plainLine(for: reminder))
     case .json:
@@ -100,7 +101,8 @@ enum OutputRenderer {
       let due = reminder.dueDate.map { DateParsing.formatDisplay($0) } ?? "no due date"
       let priority = reminder.priority == .none ? "" : " priority=\(reminder.priority.rawValue)"
       let tagStr = reminder.tags.isEmpty ? "" : " [\(reminder.tags.map { "#\($0)" }.joined(separator: " "))]"
-      Swift.print("[\(index + 1)] [\(status)] \(reminder.displayTitle)\(tagStr) [\(reminder.listName)] — \(due)\(priority)")
+      let alarmStr = reminder.alarms.isEmpty ? "" : " [\(reminder.alarms.map { formatAlarm($0) }.joined(separator: ", "))]"
+      Swift.print("[\(index + 1)] [\(status)] \(reminder.displayTitle)\(tagStr) [\(reminder.listName)] — \(due)\(priority)\(alarmStr)")
     }
   }
 
@@ -113,6 +115,7 @@ enum OutputRenderer {
 
   private static func plainLine(for reminder: ReminderItem) -> String {
     let due = reminder.dueDate.map { isoFormatter().string(from: $0) } ?? ""
+    let alarmCol = reminder.alarms.map { formatAlarm($0) }.joined(separator: ",")
     return [
       reminder.id,
       reminder.listName,
@@ -121,6 +124,7 @@ enum OutputRenderer {
       due,
       reminder.title,
       reminder.tags.joined(separator: ","),
+      alarmCol,
     ].joined(separator: "\t")
   }
 
@@ -152,6 +156,17 @@ enum OutputRenderer {
       }
     } catch {
       Swift.print("Failed to encode JSON: \(error)")
+    }
+  }
+
+  private static func formatAlarm(_ alarm: ReminderAlarm) -> String {
+    switch alarm {
+    case .relative(let seconds):
+      if seconds >= 86400 { return "\(Int(seconds / 86400))d before" }
+      if seconds >= 3600 { return "\(Int(seconds / 3600))h before" }
+      return "\(Int(seconds / 60))m before"
+    case .absolute(let date):
+      return DateParsing.formatDisplay(date)
     }
   }
 

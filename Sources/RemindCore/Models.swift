@@ -33,6 +33,11 @@ public enum ReminderPriority: String, Codable, CaseIterable, Sendable {
   }
 }
 
+public enum ReminderAlarm: Codable, Sendable, Equatable {
+  case relative(TimeInterval)
+  case absolute(Date)
+}
+
 public struct ReminderList: Identifiable, Codable, Sendable, Equatable {
   public let id: String
   public let title: String
@@ -55,6 +60,7 @@ public struct ReminderItem: Identifiable, Codable, Sendable, Equatable {
   public let dueDate: Date?
   public let listID: String
   public let listName: String
+  public let alarms: [ReminderAlarm]
 
   public init(
     id: String,
@@ -67,7 +73,8 @@ public struct ReminderItem: Identifiable, Codable, Sendable, Equatable {
     priority: ReminderPriority,
     dueDate: Date?,
     listID: String,
-    listName: String
+    listName: String,
+    alarms: [ReminderAlarm] = []
   ) {
     self.id = id
     self.title = title
@@ -80,6 +87,7 @@ public struct ReminderItem: Identifiable, Codable, Sendable, Equatable {
     self.dueDate = dueDate
     self.listID = listID
     self.listName = listName
+    self.alarms = alarms
   }
 }
 
@@ -90,12 +98,15 @@ public struct ReminderDraft: Sendable {
   public let priority: ReminderPriority
   public let tags: [String]
 
-  public init(title: String, notes: String?, dueDate: Date?, priority: ReminderPriority, tags: [String] = []) {
+  public let alarms: [ReminderAlarm]
+
+  public init(title: String, notes: String?, dueDate: Date?, priority: ReminderPriority, tags: [String] = [], alarms: [ReminderAlarm] = []) {
     self.title = title
     self.notes = notes
     self.dueDate = dueDate
     self.priority = priority
     self.tags = tags
+    self.alarms = alarms
   }
 }
 
@@ -108,6 +119,7 @@ public struct ReminderUpdate: Sendable {
   public let isCompleted: Bool?
   public let tagsToAdd: [String]?
   public let tagsToRemove: [String]?
+  public let alarms: [ReminderAlarm]?
 
   public init(
     title: String? = nil,
@@ -117,7 +129,8 @@ public struct ReminderUpdate: Sendable {
     listName: String? = nil,
     isCompleted: Bool? = nil,
     tagsToAdd: [String]? = nil,
-    tagsToRemove: [String]? = nil
+    tagsToRemove: [String]? = nil,
+    alarms: [ReminderAlarm]? = nil
   ) {
     self.title = title
     self.notes = notes
@@ -127,5 +140,6 @@ public struct ReminderUpdate: Sendable {
     self.isCompleted = isCompleted
     self.tagsToAdd = tagsToAdd
     self.tagsToRemove = tagsToRemove
+    self.alarms = alarms
   }
 }

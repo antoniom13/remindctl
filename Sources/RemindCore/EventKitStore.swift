@@ -104,6 +104,14 @@ public actor RemindersStore {
     if let dueDate = draft.dueDate {
       reminder.dueDateComponents = calendarComponents(from: dueDate)
     }
+    if !draft.alarms.isEmpty {
+      reminder.alarms = draft.alarms.map { alarm in
+        switch alarm {
+        case .relative(let seconds): return EKAlarm(relativeOffset: -seconds)
+        case .absolute(let date): return EKAlarm(absoluteDate: date)
+        }
+      }
+    }
     try eventStore.save(reminder, commit: true)
     return item(from: reminder)
   }
@@ -140,6 +148,18 @@ public actor RemindersStore {
         adding: update.tagsToAdd ?? [],
         removing: update.tagsToRemove ?? []
       )
+    }
+    if let newAlarms = update.alarms {
+      if newAlarms.isEmpty {
+        reminder.alarms = nil
+      } else {
+        reminder.alarms = newAlarms.map { alarm in
+          switch alarm {
+          case .relative(let seconds): return EKAlarm(relativeOffset: -seconds)
+          case .absolute(let date): return EKAlarm(absoluteDate: date)
+          }
+        }
+      }
     }
 
     try eventStore.save(reminder, commit: true)
@@ -193,6 +213,7 @@ public actor RemindersStore {
       let dueDateComponents: DateComponents?
       let listID: String
       let listName: String
+      let alarms: [ReminderAlarm]
     }
 
     let reminderData = await withCheckedContinuation { (continuation: CheckedContinuation<[ReminderData], Never>) in
@@ -211,7 +232,14 @@ public actor RemindersStore {
             priority: Int(reminder.priority),
             dueDateComponents: reminder.dueDateComponents,
             listID: reminder.calendar.calendarIdentifier,
-            listName: reminder.calendar.title
+            listName: reminder.calendar.title,
+            alarms: (reminder.alarms ?? []).map { ekAlarm in
+              if let absoluteDate = ekAlarm.absoluteDate {
+                return .absolute(absoluteDate)
+              } else {
+                return .relative(abs(ekAlarm.relativeOffset))
+              }
+            }
           )
         }
         continuation.resume(returning: data)
@@ -230,7 +258,8 @@ public actor RemindersStore {
         priority: ReminderPriority(eventKitValue: data.priority),
         dueDate: date(from: data.dueDateComponents),
         listID: data.listID,
-        listName: data.listName
+        listName: data.listName,
+        alarms: data.alarms
       )
     }
   }
@@ -261,6 +290,13 @@ public actor RemindersStore {
 
   private func item(from reminder: EKReminder) -> ReminderItem {
     let rawTitle = reminder.title ?? ""
+    let alarms: [ReminderAlarm] = (reminder.alarms ?? []).map { ekAlarm in
+      if let absoluteDate = ekAlarm.absoluteDate {
+        return .absolute(absoluteDate)
+      } else {
+        return .relative(abs(ekAlarm.relativeOffset))
+      }
+    }
     return ReminderItem(
       id: reminder.calendarItemIdentifier,
       title: rawTitle,
@@ -272,7 +308,8 @@ public actor RemindersStore {
       priority: ReminderPriority(eventKitValue: Int(reminder.priority)),
       dueDate: date(from: reminder.dueDateComponents),
       listID: reminder.calendar.calendarIdentifier,
-      listName: reminder.calendar.title
+      listName: reminder.calendar.title,
+      alarms: alarms
     )
   }
 }

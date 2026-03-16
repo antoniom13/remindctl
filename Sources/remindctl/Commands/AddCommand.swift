@@ -25,6 +25,7 @@ enum AddCommand {
               parsing: .singleValue
             ),
             .make(label: "tag", names: [.long("tag")], help: "Add tag (repeatable)", parsing: .singleValue),
+            .make(label: "alarm", names: [.long("alarm")], help: "Alarm (15m, 1h, 2d, or date/time)", parsing: .singleValue),
           ]
         )
       ),
@@ -75,7 +76,9 @@ enum AddCommand {
       }
 
       let tagArgs = values.optionValues("tag")
-      let draft = ReminderDraft(title: title, notes: notes, dueDate: dueDate, priority: priority, tags: tagArgs)
+      let alarmArgs = values.optionValues("alarm")
+      let alarms = try alarmArgs.map { try AlarmParsing.parse($0) }
+      let draft = ReminderDraft(title: title, notes: notes, dueDate: dueDate, priority: priority, tags: tagArgs, alarms: alarms)
       let reminder = try await store.createReminder(draft, listName: targetList)
       OutputRenderer.printReminder(reminder, format: runtime.outputFormat)
     }
