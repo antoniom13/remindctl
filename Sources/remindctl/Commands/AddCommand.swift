@@ -26,6 +26,10 @@ enum AddCommand {
             ),
             .make(label: "tag", names: [.long("tag")], help: "Add tag (repeatable)", parsing: .singleValue),
             .make(label: "alarm", names: [.long("alarm")], help: "Alarm (15m, 1h, 2d, or date/time)", parsing: .singleValue),
+            .make(label: "url", names: [.long("url")], help: "Attach a URL", parsing: .singleValue),
+          ],
+          flags: [
+            .make(label: "flagged", names: [.long("flagged")], help: "Flag the reminder"),
           ]
         )
       ),
@@ -83,7 +87,10 @@ enum AddCommand {
         Console.printError("Note: relative alarm set without a due date — alarm will activate when a due date is added.")
       }
 
-      let draft = ReminderDraft(title: title, notes: notes, dueDate: dueDate, priority: priority, tags: tagArgs, alarms: alarms)
+      let url = values.option("url").flatMap { URL(string: $0) }
+      let isFlagged = values.flag("flagged")
+
+      let draft = ReminderDraft(title: title, notes: notes, dueDate: dueDate, priority: priority, tags: tagArgs, alarms: alarms, url: url, isFlagged: isFlagged)
       let reminder = try await store.createReminder(draft, listName: targetList)
       OutputRenderer.printReminder(reminder, format: runtime.outputFormat)
     }

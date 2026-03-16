@@ -25,6 +25,10 @@ enum ShowCommand {
               parsing: .singleValue
             ),
             .make(label: "tag", names: [.long("tag")], help: "Filter by tag", parsing: .singleValue),
+            .make(label: "priority", names: [.long("priority")], help: "Filter by priority (high,medium,low)", parsing: .singleValue),
+          ],
+          flags: [
+            .make(label: "flagged", names: [.long("flagged")], help: "Show only flagged"),
           ]
         )
       ),
@@ -56,6 +60,16 @@ enum ShowCommand {
       var filtered = ReminderFiltering.apply(reminders, filter: filter)
       if let tagFilter, !tagFilter.isEmpty {
         filtered = filtered.filter { $0.tags.contains(tagFilter) }
+      }
+      let priorityFilter = values.option("priority")
+      if let priorityFilter, !priorityFilter.isEmpty {
+        let priorities = priorityFilter.split(separator: ",").compactMap { val in
+          try? CommandHelpers.parsePriority(String(val))
+        }
+        filtered = filtered.filter { priorities.contains($0.priority) }
+      }
+      if values.flag("flagged") {
+        filtered = filtered.filter { $0.isFlagged }
       }
       OutputRenderer.printReminders(filtered, format: runtime.outputFormat)
     }

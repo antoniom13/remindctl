@@ -112,6 +112,7 @@ public actor RemindersStore {
         }
       }
     }
+    reminder.url = draft.url
     try eventStore.save(reminder, commit: true)
     return item(from: reminder)
   }
@@ -161,7 +162,9 @@ public actor RemindersStore {
         }
       }
     }
-
+    if let urlUpdate = update.url {
+      reminder.url = urlUpdate
+    }
     try eventStore.save(reminder, commit: true)
 
     return item(from: reminder)
@@ -214,6 +217,8 @@ public actor RemindersStore {
       let listID: String
       let listName: String
       let alarms: [ReminderAlarm]
+      let url: URL?
+      let isFlagged: Bool
     }
 
     let reminderData = await withCheckedContinuation { (continuation: CheckedContinuation<[ReminderData], Never>) in
@@ -239,7 +244,9 @@ public actor RemindersStore {
               } else {
                 return .relative(abs(ekAlarm.relativeOffset))
               }
-            }
+            },
+            url: reminder.url,
+            isFlagged: false
           )
         }
         continuation.resume(returning: data)
@@ -259,7 +266,9 @@ public actor RemindersStore {
         dueDate: date(from: data.dueDateComponents),
         listID: data.listID,
         listName: data.listName,
-        alarms: data.alarms
+        alarms: data.alarms,
+        url: data.url,
+        isFlagged: data.isFlagged
       )
     }
   }
@@ -309,7 +318,9 @@ public actor RemindersStore {
       dueDate: date(from: reminder.dueDateComponents),
       listID: reminder.calendar.calendarIdentifier,
       listName: reminder.calendar.title,
-      alarms: alarms
+      alarms: alarms,
+      url: reminder.url,
+      isFlagged: false
     )
   }
 }

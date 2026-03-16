@@ -61,6 +61,8 @@ public struct ReminderItem: Identifiable, Codable, Sendable, Equatable {
   public let listID: String
   public let listName: String
   public let alarms: [ReminderAlarm]
+  public let url: URL?
+  public let isFlagged: Bool
 
   public init(
     id: String,
@@ -74,7 +76,9 @@ public struct ReminderItem: Identifiable, Codable, Sendable, Equatable {
     dueDate: Date?,
     listID: String,
     listName: String,
-    alarms: [ReminderAlarm] = []
+    alarms: [ReminderAlarm] = [],
+    url: URL? = nil,
+    isFlagged: Bool = false
   ) {
     self.id = id
     self.title = title
@@ -88,6 +92,8 @@ public struct ReminderItem: Identifiable, Codable, Sendable, Equatable {
     self.listID = listID
     self.listName = listName
     self.alarms = alarms
+    self.url = url
+    self.isFlagged = isFlagged
   }
 }
 
@@ -99,14 +105,18 @@ public struct ReminderDraft: Sendable {
   public let tags: [String]
 
   public let alarms: [ReminderAlarm]
+  public let url: URL?
+  public let isFlagged: Bool
 
-  public init(title: String, notes: String?, dueDate: Date?, priority: ReminderPriority, tags: [String] = [], alarms: [ReminderAlarm] = []) {
+  public init(title: String, notes: String?, dueDate: Date?, priority: ReminderPriority, tags: [String] = [], alarms: [ReminderAlarm] = [], url: URL? = nil, isFlagged: Bool = false) {
     self.title = title
     self.notes = notes
     self.dueDate = dueDate
     self.priority = priority
     self.tags = tags
     self.alarms = alarms
+    self.url = url
+    self.isFlagged = isFlagged
   }
 }
 
@@ -120,6 +130,8 @@ public struct ReminderUpdate: Sendable {
   public let tagsToAdd: [String]?
   public let tagsToRemove: [String]?
   public let alarms: [ReminderAlarm]?
+  public let url: URL??
+  public let isFlagged: Bool?
 
   public init(
     title: String? = nil,
@@ -130,7 +142,9 @@ public struct ReminderUpdate: Sendable {
     isCompleted: Bool? = nil,
     tagsToAdd: [String]? = nil,
     tagsToRemove: [String]? = nil,
-    alarms: [ReminderAlarm]? = nil
+    alarms: [ReminderAlarm]? = nil,
+    url: URL?? = nil,
+    isFlagged: Bool? = nil
   ) {
     self.title = title
     self.notes = notes
@@ -141,5 +155,7 @@ public struct ReminderUpdate: Sendable {
     self.tagsToAdd = tagsToAdd
     self.tagsToRemove = tagsToRemove
     self.alarms = alarms
+    self.url = url
+    self.isFlagged = isFlagged
   }
 }

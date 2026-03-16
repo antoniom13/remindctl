@@ -26,11 +26,14 @@ enum EditCommand {
             ),
             .make(label: "tag", names: [.long("tag")], help: "Tag operation (add:x, remove:x, or x)", parsing: .singleValue),
             .make(label: "alarm", names: [.long("alarm")], help: "Set alarm (use 'none' to clear)", parsing: .singleValue),
+            .make(label: "url", names: [.long("url")], help: "Set URL (use 'none' to clear)", parsing: .singleValue),
           ],
           flags: [
             .make(label: "clearDue", names: [.long("clear-due")], help: "Clear due date"),
             .make(label: "complete", names: [.long("complete")], help: "Mark completed"),
             .make(label: "incomplete", names: [.long("incomplete")], help: "Mark incomplete"),
+            .make(label: "flagged", names: [.long("flagged")], help: "Flag the reminder"),
+            .make(label: "unflagged", names: [.long("unflagged")], help: "Unflag the reminder"),
           ]
         )
       ),
@@ -86,7 +89,23 @@ enum EditCommand {
       let alarmArgs = values.optionValues("alarm")
       let alarmsUpdate = try AlarmParsing.parseAlarmArgs(alarmArgs)
 
-      if title == nil && listName == nil && notes == nil && dueUpdate == nil && priority == nil && isCompleted == nil && tagOps == nil && alarmsUpdate == nil {
+      var urlUpdate: URL??
+      if let urlString = values.option("url") {
+        if urlString.lowercased() == "none" {
+          urlUpdate = .some(nil)
+        } else {
+          urlUpdate = .some(URL(string: urlString))
+        }
+      }
+
+      let flaggedFlag = values.flag("flagged")
+      let unflaggedFlag = values.flag("unflagged")
+      if flaggedFlag && unflaggedFlag {
+        throw RemindCoreError.operationFailed("Use either --flagged or --unflagged, not both")
+      }
+      let isFlagged: Bool? = flaggedFlag ? true : (unflaggedFlag ? false : nil)
+
+      if title == nil && listName == nil && notes == nil && dueUpdate == nil && priority == nil && isCompleted == nil && tagOps == nil && alarmsUpdate == nil && urlUpdate == nil && isFlagged == nil {
         throw RemindCoreError.operationFailed("No changes specified")
       }
 
@@ -99,7 +118,9 @@ enum EditCommand {
         isCompleted: isCompleted,
         tagsToAdd: tagOps?.add,
         tagsToRemove: tagOps?.remove,
-        alarms: alarmsUpdate
+        alarms: alarmsUpdate,
+        url: urlUpdate,
+        isFlagged: isFlagged
       )
 
       let updated = try await store.updateReminder(id: reminder.id, update: update)

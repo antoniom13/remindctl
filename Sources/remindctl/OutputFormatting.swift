@@ -51,9 +51,11 @@ enum OutputRenderer {
     switch format {
     case .standard:
       let due = reminder.dueDate.map { DateParsing.formatDisplay($0) } ?? "no due date"
+      let flagStr = reminder.isFlagged ? "[F] " : ""
       let tagStr = reminder.tags.isEmpty ? "" : " [\(reminder.tags.map { "#\($0)" }.joined(separator: " "))]"
       let alarmStr = reminder.alarms.isEmpty ? "" : " [\(reminder.alarms.map { formatAlarm($0) }.joined(separator: ", "))]"
-      Swift.print("✓ \(reminder.displayTitle)\(tagStr) [\(reminder.listName)] — \(due)\(alarmStr)")
+      Swift.print("✓ \(flagStr)\(reminder.displayTitle)\(tagStr) [\(reminder.listName)] — \(due)\(alarmStr)")
+      if let url = reminder.url { Swift.print("     \(url.absoluteString)") }
     case .plain:
       Swift.print(plainLine(for: reminder))
     case .json:
@@ -100,9 +102,11 @@ enum OutputRenderer {
       let status = reminder.isCompleted ? "x" : " "
       let due = reminder.dueDate.map { DateParsing.formatDisplay($0) } ?? "no due date"
       let priority = reminder.priority == .none ? "" : " priority=\(reminder.priority.rawValue)"
+      let flagStr = reminder.isFlagged ? "[F] " : ""
       let tagStr = reminder.tags.isEmpty ? "" : " [\(reminder.tags.map { "#\($0)" }.joined(separator: " "))]"
       let alarmStr = reminder.alarms.isEmpty ? "" : " [\(reminder.alarms.map { formatAlarm($0) }.joined(separator: ", "))]"
-      Swift.print("[\(index + 1)] [\(status)] \(reminder.displayTitle)\(tagStr) [\(reminder.listName)] — \(due)\(priority)\(alarmStr)")
+      Swift.print("[\(index + 1)] [\(status)] \(flagStr)\(reminder.displayTitle)\(tagStr) [\(reminder.listName)] — \(due)\(priority)\(alarmStr)")
+      if let url = reminder.url { Swift.print("     \(url.absoluteString)") }
     }
   }
 
@@ -125,6 +129,8 @@ enum OutputRenderer {
       reminder.title,
       reminder.tags.joined(separator: ","),
       alarmCol,
+      reminder.url?.absoluteString ?? "",
+      reminder.isFlagged ? "1" : "0",
     ].joined(separator: "\t")
   }
 
