@@ -78,6 +78,11 @@ enum AddCommand {
       let tagArgs = values.optionValues("tag")
       let alarmArgs = values.optionValues("alarm")
       let alarms = try alarmArgs.map { try AlarmParsing.parse($0) }
+
+      if dueDate == nil && alarms.contains(where: { if case .relative = $0 { return true } else { return false } }) {
+        Console.printError("Note: relative alarm set without a due date — alarm will activate when a due date is added.")
+      }
+
       let draft = ReminderDraft(title: title, notes: notes, dueDate: dueDate, priority: priority, tags: tagArgs, alarms: alarms)
       let reminder = try await store.createReminder(draft, listName: targetList)
       OutputRenderer.printReminder(reminder, format: runtime.outputFormat)

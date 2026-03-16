@@ -27,11 +27,11 @@ public enum AlarmParsing: Sendable {
     throw RemindCoreError.operationFailed("Invalid alarm: \(value). Use relative (15m, 1h, 2d) or a date/time string")
   }
 
-  public static func parseAlarmArgs(_ args: [String]) -> [ReminderAlarm]? {
+  public static func parseAlarmArgs(_ args: [String]) throws -> [ReminderAlarm]? {
     guard !args.isEmpty else { return nil }
     if args.count == 1 && args[0].lowercased() == "none" {
       return []
     }
-    return args.compactMap { try? parse($0) }
+    return try args.map { try parse($0) }
   }
 }

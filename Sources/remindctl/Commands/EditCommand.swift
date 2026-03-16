@@ -84,7 +84,7 @@ enum EditCommand {
       let tagOps = tagArgs.isEmpty ? nil : CommandHelpers.parseTagOperations(tagArgs)
 
       let alarmArgs = values.optionValues("alarm")
-      let alarmsUpdate = AlarmParsing.parseAlarmArgs(alarmArgs)
+      let alarmsUpdate = try AlarmParsing.parseAlarmArgs(alarmArgs)
 
       if title == nil && listName == nil && notes == nil && dueUpdate == nil && priority == nil && isCompleted == nil && tagOps == nil && alarmsUpdate == nil {
         throw RemindCoreError.operationFailed("No changes specified")
