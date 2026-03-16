@@ -56,6 +56,46 @@ remindctl status                # permission status
 remindctl authorize             # request permissions
 ```
 
+## Tags
+```bash
+remindctl add "Buy groceries" --tag errands --tag urgent
+remindctl show --tag urgent
+remindctl edit 3 --tag add:weekly --tag remove:urgent
+```
+
+## Alarms
+```bash
+remindctl add "Meeting" --due tomorrow --alarm 15m
+remindctl add "Call" --alarm "2026-03-16 09:00"
+remindctl add "Flight" --due 2026-03-20 --alarm 1d --alarm 2h
+remindctl edit 3 --alarm none
+```
+
+## Priority filtering
+```bash
+remindctl show --priority high
+remindctl show --priority medium,high
+```
+
+## URL attachments
+```bash
+remindctl add "Review PR" --url "https://github.com/org/repo/pull/42"
+remindctl edit 3 --url none
+```
+
+## Flagged
+```bash
+remindctl add "Important" --flagged
+remindctl show --flagged
+remindctl edit 3 --unflagged
+```
+
+## Recurrence
+```bash
+remindctl add "Water plants" --due today --repeat weekly
+remindctl edit 3 --repeat none
+```
+
 ## Output formats
 - `--json` emits JSON arrays/objects.
 - `--plain` emits tab-separated lines.
