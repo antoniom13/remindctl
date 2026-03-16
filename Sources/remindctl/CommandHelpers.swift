@@ -29,10 +29,12 @@ enum CommandHelpers {
     var toRemove: [String] = []
     for arg in tagArgs {
       if arg.hasPrefix("remove:") {
-        toRemove.append(String(arg.dropFirst(7)))
+        let tag = String(arg.dropFirst(7))
+        if !tag.isEmpty { toRemove.append(tag) }
       } else if arg.hasPrefix("add:") {
-        toAdd.append(String(arg.dropFirst(4)))
-      } else {
+        let tag = String(arg.dropFirst(4))
+        if !tag.isEmpty { toAdd.append(tag) }
+      } else if !arg.isEmpty {
         toAdd.append(arg)
       }
     }

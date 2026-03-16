@@ -39,6 +39,13 @@ struct TagParsingTests {
     #expect(title == "Buy groceries #errands #urgent")
   }
 
+  @Test("handles tag followed by punctuation")
+  func tagWithPunctuation() {
+    // Tags should only match word characters, punctuation is left in title
+    let tags = TagParsing.extractTags(from: "Buy groceries #errands!")
+    #expect(tags == ["errands"])
+  }
+
   @Test("adds and removes tags from existing title")
   func modifyTags() {
     let title = TagParsing.modifyTags(
