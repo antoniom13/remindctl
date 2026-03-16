@@ -27,6 +27,7 @@ enum AddCommand {
             .make(label: "tag", names: [.long("tag")], help: "Add tag (repeatable)", parsing: .singleValue),
             .make(label: "alarm", names: [.long("alarm")], help: "Alarm (15m, 1h, 2d, or date/time)", parsing: .singleValue),
             .make(label: "url", names: [.long("url")], help: "Attach a URL", parsing: .singleValue),
+            .make(label: "repeat", names: [.long("repeat")], help: "Repeat: daily, weekly, monthly, yearly", parsing: .singleValue),
           ],
           flags: [
             .make(label: "flagged", names: [.long("flagged")], help: "Flag the reminder"),
@@ -90,7 +91,10 @@ enum AddCommand {
       let url = values.option("url").flatMap { URL(string: $0) }
       let isFlagged = values.flag("flagged")
 
-      let draft = ReminderDraft(title: title, notes: notes, dueDate: dueDate, priority: priority, tags: tagArgs, alarms: alarms, url: url, isFlagged: isFlagged)
+      let repeatValue = values.option("repeat")
+      let recurrence = try repeatValue.map { try CommandHelpers.parseRecurrence($0) }
+
+      let draft = ReminderDraft(title: title, notes: notes, dueDate: dueDate, priority: priority, tags: tagArgs, alarms: alarms, url: url, isFlagged: isFlagged, recurrence: recurrence)
       let reminder = try await store.createReminder(draft, listName: targetList)
       OutputRenderer.printReminder(reminder, format: runtime.outputFormat)
     }

@@ -116,6 +116,15 @@ public actor RemindersStore {
     if draft.isFlagged {
       writeIsFlagged(true, to: reminder)
     }
+    if let recurrence = draft.recurrence {
+      let frequency: EKRecurrenceFrequency = switch recurrence {
+      case .daily: .daily
+      case .weekly: .weekly
+      case .monthly: .monthly
+      case .yearly: .yearly
+      }
+      reminder.recurrenceRules = [EKRecurrenceRule(recurrenceWith: frequency, interval: 1, end: nil)]
+    }
     try eventStore.save(reminder, commit: true)
     return item(from: reminder)
   }
@@ -171,6 +180,20 @@ public actor RemindersStore {
     if let flagged = update.isFlagged {
       writeIsFlagged(flagged, to: reminder)
     }
+    if let recurrenceUpdate = update.recurrence {
+      if let newRecurrence = recurrenceUpdate {
+        let frequency: EKRecurrenceFrequency = switch newRecurrence {
+        case .daily: .daily
+        case .weekly: .weekly
+        case .monthly: .monthly
+        case .yearly: .yearly
+        }
+        reminder.recurrenceRules?.forEach { reminder.removeRecurrenceRule($0) }
+        reminder.addRecurrenceRule(EKRecurrenceRule(recurrenceWith: frequency, interval: 1, end: nil))
+      } else {
+        reminder.recurrenceRules?.forEach { reminder.removeRecurrenceRule($0) }
+      }
+    }
     try eventStore.save(reminder, commit: true)
 
     return item(from: reminder)
@@ -225,6 +248,7 @@ public actor RemindersStore {
       let alarms: [ReminderAlarm]
       let url: URL?
       let isFlagged: Bool
+      let recurrence: ReminderRecurrence?
     }
 
     let reminderData = await withCheckedContinuation { (continuation: CheckedContinuation<[ReminderData], Never>) in
@@ -252,7 +276,16 @@ public actor RemindersStore {
               }
             },
             url: reminder.url,
-            isFlagged: (reminder.value(forKey: "flagged") as? Bool) ?? false
+            isFlagged: (reminder.value(forKey: "flagged") as? Bool) ?? false,
+            recurrence: reminder.recurrenceRules?.first.flatMap { rule -> ReminderRecurrence? in
+              switch rule.frequency {
+              case .daily: return .daily
+              case .weekly: return .weekly
+              case .monthly: return .monthly
+              case .yearly: return .yearly
+              @unknown default: return nil
+              }
+            }
           )
         }
         continuation.resume(returning: data)
@@ -274,7 +307,8 @@ public actor RemindersStore {
         listName: data.listName,
         alarms: data.alarms,
         url: data.url,
-        isFlagged: data.isFlagged
+        isFlagged: data.isFlagged,
+        recurrence: data.recurrence
       )
     }
   }
@@ -322,6 +356,15 @@ public actor RemindersStore {
         return .relative(abs(ekAlarm.relativeOffset))
       }
     }
+    let recurrence: ReminderRecurrence? = reminder.recurrenceRules?.first.flatMap { rule in
+      switch rule.frequency {
+      case .daily: return .daily
+      case .weekly: return .weekly
+      case .monthly: return .monthly
+      case .yearly: return .yearly
+      @unknown default: return nil
+      }
+    }
     return ReminderItem(
       id: reminder.calendarItemIdentifier,
       title: rawTitle,
@@ -336,7 +379,8 @@ public actor RemindersStore {
       listName: reminder.calendar.title,
       alarms: alarms,
       url: reminder.url,
-      isFlagged: readIsFlagged(from: reminder)
+      isFlagged: readIsFlagged(from: reminder),
+      recurrence: recurrence
     )
   }
 }

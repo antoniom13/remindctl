@@ -27,6 +27,7 @@ enum EditCommand {
             .make(label: "tag", names: [.long("tag")], help: "Tag operation (add:x, remove:x, or x)", parsing: .singleValue),
             .make(label: "alarm", names: [.long("alarm")], help: "Set alarm (use 'none' to clear)", parsing: .singleValue),
             .make(label: "url", names: [.long("url")], help: "Set URL (use 'none' to clear)", parsing: .singleValue),
+            .make(label: "repeat", names: [.long("repeat")], help: "Repeat (use 'none' to clear)", parsing: .singleValue),
           ],
           flags: [
             .make(label: "clearDue", names: [.long("clear-due")], help: "Clear due date"),
@@ -105,7 +106,16 @@ enum EditCommand {
       }
       let isFlagged: Bool? = flaggedFlag ? true : (unflaggedFlag ? false : nil)
 
-      if title == nil && listName == nil && notes == nil && dueUpdate == nil && priority == nil && isCompleted == nil && tagOps == nil && alarmsUpdate == nil && urlUpdate == nil && isFlagged == nil {
+      var recurrenceUpdate: ReminderRecurrence??
+      if let repeatValue = values.option("repeat") {
+        if repeatValue.lowercased() == "none" {
+          recurrenceUpdate = .some(nil)
+        } else {
+          recurrenceUpdate = .some(try CommandHelpers.parseRecurrence(repeatValue))
+        }
+      }
+
+      if title == nil && listName == nil && notes == nil && dueUpdate == nil && priority == nil && isCompleted == nil && tagOps == nil && alarmsUpdate == nil && urlUpdate == nil && isFlagged == nil && recurrenceUpdate == nil {
         throw RemindCoreError.operationFailed("No changes specified")
       }
 
@@ -120,7 +130,8 @@ enum EditCommand {
         tagsToRemove: tagOps?.remove,
         alarms: alarmsUpdate,
         url: urlUpdate,
-        isFlagged: isFlagged
+        isFlagged: isFlagged,
+        recurrence: recurrenceUpdate
       )
 
       let updated = try await store.updateReminder(id: reminder.id, update: update)

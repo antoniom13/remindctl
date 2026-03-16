@@ -24,6 +24,13 @@ enum CommandHelpers {
     return date
   }
 
+  static func parseRecurrence(_ value: String) throws -> ReminderRecurrence {
+    guard let recurrence = ReminderRecurrence(rawValue: value.lowercased()) else {
+      throw RemindCoreError.operationFailed("Invalid recurrence: \(value). Use daily, weekly, monthly, or yearly")
+    }
+    return recurrence
+  }
+
   static func parseTagOperations(_ tagArgs: [String]) -> (add: [String], remove: [String]) {
     var toAdd: [String] = []
     var toRemove: [String] = []

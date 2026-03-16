@@ -33,6 +33,13 @@ public enum ReminderPriority: String, Codable, CaseIterable, Sendable {
   }
 }
 
+public enum ReminderRecurrence: String, Codable, Sendable, Equatable, CaseIterable {
+  case daily
+  case weekly
+  case monthly
+  case yearly
+}
+
 public enum ReminderAlarm: Codable, Sendable, Equatable {
   case relative(TimeInterval)
   case absolute(Date)
@@ -63,6 +70,7 @@ public struct ReminderItem: Identifiable, Codable, Sendable, Equatable {
   public let alarms: [ReminderAlarm]
   public let url: URL?
   public let isFlagged: Bool
+  public let recurrence: ReminderRecurrence?
 
   public init(
     id: String,
@@ -78,7 +86,8 @@ public struct ReminderItem: Identifiable, Codable, Sendable, Equatable {
     listName: String,
     alarms: [ReminderAlarm] = [],
     url: URL? = nil,
-    isFlagged: Bool = false
+    isFlagged: Bool = false,
+    recurrence: ReminderRecurrence? = nil
   ) {
     self.id = id
     self.title = title
@@ -94,6 +103,7 @@ public struct ReminderItem: Identifiable, Codable, Sendable, Equatable {
     self.alarms = alarms
     self.url = url
     self.isFlagged = isFlagged
+    self.recurrence = recurrence
   }
 }
 
@@ -107,8 +117,9 @@ public struct ReminderDraft: Sendable {
   public let alarms: [ReminderAlarm]
   public let url: URL?
   public let isFlagged: Bool
+  public let recurrence: ReminderRecurrence?
 
-  public init(title: String, notes: String?, dueDate: Date?, priority: ReminderPriority, tags: [String] = [], alarms: [ReminderAlarm] = [], url: URL? = nil, isFlagged: Bool = false) {
+  public init(title: String, notes: String?, dueDate: Date?, priority: ReminderPriority, tags: [String] = [], alarms: [ReminderAlarm] = [], url: URL? = nil, isFlagged: Bool = false, recurrence: ReminderRecurrence? = nil) {
     self.title = title
     self.notes = notes
     self.dueDate = dueDate
@@ -117,6 +128,7 @@ public struct ReminderDraft: Sendable {
     self.alarms = alarms
     self.url = url
     self.isFlagged = isFlagged
+    self.recurrence = recurrence
   }
 }
 
@@ -132,6 +144,7 @@ public struct ReminderUpdate: Sendable {
   public let alarms: [ReminderAlarm]?
   public let url: URL??
   public let isFlagged: Bool?
+  public let recurrence: ReminderRecurrence??
 
   public init(
     title: String? = nil,
@@ -144,7 +157,8 @@ public struct ReminderUpdate: Sendable {
     tagsToRemove: [String]? = nil,
     alarms: [ReminderAlarm]? = nil,
     url: URL?? = nil,
-    isFlagged: Bool? = nil
+    isFlagged: Bool? = nil,
+    recurrence: ReminderRecurrence?? = nil
   ) {
     self.title = title
     self.notes = notes
@@ -157,5 +171,6 @@ public struct ReminderUpdate: Sendable {
     self.alarms = alarms
     self.url = url
     self.isFlagged = isFlagged
+    self.recurrence = recurrence
   }
 }

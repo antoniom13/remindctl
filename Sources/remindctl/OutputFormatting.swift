@@ -54,7 +54,8 @@ enum OutputRenderer {
       let flagStr = reminder.isFlagged ? "[F] " : ""
       let tagStr = reminder.tags.isEmpty ? "" : " [\(reminder.tags.map { "#\($0)" }.joined(separator: " "))]"
       let alarmStr = reminder.alarms.isEmpty ? "" : " [\(reminder.alarms.map { formatAlarm($0) }.joined(separator: ", "))]"
-      Swift.print("✓ \(flagStr)\(reminder.displayTitle)\(tagStr) [\(reminder.listName)] — \(due)\(alarmStr)")
+      let repeatStr = reminder.recurrence.map { " [repeats \($0.rawValue)]" } ?? ""
+      Swift.print("✓ \(flagStr)\(reminder.displayTitle)\(tagStr) [\(reminder.listName)] — \(due)\(alarmStr)\(repeatStr)")
       if let url = reminder.url { Swift.print("     \(url.absoluteString)") }
     case .plain:
       Swift.print(plainLine(for: reminder))
@@ -105,7 +106,8 @@ enum OutputRenderer {
       let flagStr = reminder.isFlagged ? "[F] " : ""
       let tagStr = reminder.tags.isEmpty ? "" : " [\(reminder.tags.map { "#\($0)" }.joined(separator: " "))]"
       let alarmStr = reminder.alarms.isEmpty ? "" : " [\(reminder.alarms.map { formatAlarm($0) }.joined(separator: ", "))]"
-      Swift.print("[\(index + 1)] [\(status)] \(flagStr)\(reminder.displayTitle)\(tagStr) [\(reminder.listName)] — \(due)\(priority)\(alarmStr)")
+      let repeatStr = reminder.recurrence.map { " [repeats \($0.rawValue)]" } ?? ""
+      Swift.print("[\(index + 1)] [\(status)] \(flagStr)\(reminder.displayTitle)\(tagStr) [\(reminder.listName)] — \(due)\(priority)\(alarmStr)\(repeatStr)")
       if let url = reminder.url { Swift.print("     \(url.absoluteString)") }
     }
   }
@@ -131,6 +133,7 @@ enum OutputRenderer {
       alarmCol,
       reminder.url?.absoluteString ?? "",
       reminder.isFlagged ? "1" : "0",
+      reminder.recurrence?.rawValue ?? "",
     ].joined(separator: "\t")
   }
 
