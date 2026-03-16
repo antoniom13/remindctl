@@ -32,14 +32,14 @@ struct AlarmParsingTests {
   }
 
   @Test("parseAlarmArgs returns nil for empty array")
-  func emptyArgs() {
-    let result = AlarmParsing.parseAlarmArgs([])
+  func emptyArgs() throws {
+    let result = try AlarmParsing.parseAlarmArgs([])
     #expect(result == nil)
   }
 
   @Test("parseAlarmArgs returns empty array for none")
-  func noneArg() {
-    let result = AlarmParsing.parseAlarmArgs(["none"])
+  func noneArg() throws {
+    let result = try AlarmParsing.parseAlarmArgs(["none"])
     #expect(result != nil)
     #expect(result! == [])
   }
