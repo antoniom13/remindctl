@@ -19,6 +19,8 @@ struct ReminderFilteringTests {
       ReminderItem(
         id: "1",
         title: "Overdue",
+        displayTitle: "Overdue",
+        tags: [],
         notes: nil,
         isCompleted: false,
         completionDate: nil,
@@ -30,6 +32,8 @@ struct ReminderFilteringTests {
       ReminderItem(
         id: "2",
         title: "Today",
+        displayTitle: "Today",
+        tags: [],
         notes: nil,
         isCompleted: false,
         completionDate: nil,
@@ -41,6 +45,8 @@ struct ReminderFilteringTests {
       ReminderItem(
         id: "3",
         title: "Tomorrow",
+        displayTitle: "Tomorrow",
+        tags: [],
         notes: nil,
         isCompleted: false,
         completionDate: nil,
@@ -52,6 +58,8 @@ struct ReminderFilteringTests {
       ReminderItem(
         id: "5",
         title: "No Due",
+        displayTitle: "No Due",
+        tags: [],
         notes: nil,
         isCompleted: false,
         completionDate: nil,
@@ -63,6 +71,8 @@ struct ReminderFilteringTests {
       ReminderItem(
         id: "4",
         title: "Completed",
+        displayTitle: "Completed",
+        tags: [],
         notes: nil,
         isCompleted: true,
         completionDate: now,

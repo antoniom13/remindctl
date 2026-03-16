@@ -10,6 +10,8 @@ struct IDResolverTests {
       ReminderItem(
         id: "abcd1234",
         title: "First",
+        displayTitle: "First",
+        tags: [],
         notes: nil,
         isCompleted: false,
         completionDate: nil,
@@ -21,6 +23,8 @@ struct IDResolverTests {
       ReminderItem(
         id: "abce5678",
         title: "Second",
+        displayTitle: "Second",
+        tags: [],
         notes: nil,
         isCompleted: false,
         completionDate: nil,

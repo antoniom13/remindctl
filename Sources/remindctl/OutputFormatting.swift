@@ -51,7 +51,8 @@ enum OutputRenderer {
     switch format {
     case .standard:
       let due = reminder.dueDate.map { DateParsing.formatDisplay($0) } ?? "no due date"
-      Swift.print("✓ \(reminder.title) [\(reminder.listName)] — \(due)")
+      let tagStr = reminder.tags.isEmpty ? "" : " [\(reminder.tags.map { "#\($0)" }.joined(separator: " "))]"
+      Swift.print("✓ \(reminder.displayTitle)\(tagStr) [\(reminder.listName)] — \(due)")
     case .plain:
       Swift.print(plainLine(for: reminder))
     case .json:
@@ -98,7 +99,8 @@ enum OutputRenderer {
       let status = reminder.isCompleted ? "x" : " "
       let due = reminder.dueDate.map { DateParsing.formatDisplay($0) } ?? "no due date"
       let priority = reminder.priority == .none ? "" : " priority=\(reminder.priority.rawValue)"
-      Swift.print("[\(index + 1)] [\(status)] \(reminder.title) [\(reminder.listName)] — \(due)\(priority)")
+      let tagStr = reminder.tags.isEmpty ? "" : " [\(reminder.tags.map { "#\($0)" }.joined(separator: " "))]"
+      Swift.print("[\(index + 1)] [\(status)] \(reminder.displayTitle)\(tagStr) [\(reminder.listName)] — \(due)\(priority)")
     }
   }
 
@@ -118,6 +120,7 @@ enum OutputRenderer {
       reminder.priority.rawValue,
       due,
       reminder.title,
+      reminder.tags.joined(separator: ","),
     ].joined(separator: "\t")
   }
 

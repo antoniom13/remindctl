@@ -24,6 +24,7 @@ enum EditCommand {
               help: "none|low|medium|high",
               parsing: .singleValue
             ),
+            .make(label: "tag", names: [.long("tag")], help: "Tag operation (add:x, remove:x, or x)", parsing: .singleValue),
           ],
           flags: [
             .make(label: "clearDue", names: [.long("clear-due")], help: "Clear due date"),
@@ -78,7 +79,10 @@ enum EditCommand {
       }
       let isCompleted: Bool? = completeFlag ? true : (incompleteFlag ? false : nil)
 
-      if title == nil && listName == nil && notes == nil && dueUpdate == nil && priority == nil && isCompleted == nil {
+      let tagArgs = values.optionValues("tag")
+      let tagOps = tagArgs.isEmpty ? nil : CommandHelpers.parseTagOperations(tagArgs)
+
+      if title == nil && listName == nil && notes == nil && dueUpdate == nil && priority == nil && isCompleted == nil && tagOps == nil {
         throw RemindCoreError.operationFailed("No changes specified")
       }
 
@@ -88,7 +92,9 @@ enum EditCommand {
         dueDate: dueUpdate,
         priority: priority,
         listName: listName,
-        isCompleted: isCompleted
+        isCompleted: isCompleted,
+        tagsToAdd: tagOps?.add,
+        tagsToRemove: tagOps?.remove
       )
 
       let updated = try await store.updateReminder(id: reminder.id, update: update)

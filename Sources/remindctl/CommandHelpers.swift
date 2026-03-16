@@ -23,4 +23,19 @@ enum CommandHelpers {
     }
     return date
   }
+
+  static func parseTagOperations(_ tagArgs: [String]) -> (add: [String], remove: [String]) {
+    var toAdd: [String] = []
+    var toRemove: [String] = []
+    for arg in tagArgs {
+      if arg.hasPrefix("remove:") {
+        toRemove.append(String(arg.dropFirst(7)))
+      } else if arg.hasPrefix("add:") {
+        toAdd.append(String(arg.dropFirst(4)))
+      } else {
+        toAdd.append(arg)
+      }
+    }
+    return (toAdd, toRemove)
+  }
 }

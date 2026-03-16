@@ -96,7 +96,8 @@ public actor RemindersStore {
   public func createReminder(_ draft: ReminderDraft, listName: String) async throws -> ReminderItem {
     let calendar = try calendar(named: listName)
     let reminder = EKReminder(eventStore: eventStore)
-    reminder.title = draft.title
+    let fullTitle = TagParsing.applyTags(to: draft.title, tags: draft.tags)
+    reminder.title = fullTitle
     reminder.notes = draft.notes
     reminder.calendar = calendar
     reminder.priority = draft.priority.eventKitValue
@@ -131,6 +132,14 @@ public actor RemindersStore {
     }
     if let isCompleted = update.isCompleted {
       reminder.isCompleted = isCompleted
+    }
+    if update.tagsToAdd != nil || update.tagsToRemove != nil {
+      let currentTitle = reminder.title ?? ""
+      reminder.title = TagParsing.modifyTags(
+        in: currentTitle,
+        adding: update.tagsToAdd ?? [],
+        removing: update.tagsToRemove ?? []
+      )
     }
 
     try eventStore.save(reminder, commit: true)
@@ -175,6 +184,8 @@ public actor RemindersStore {
     struct ReminderData: Sendable {
       let id: String
       let title: String
+      let displayTitle: String
+      let tags: [String]
       let notes: String?
       let isCompleted: Bool
       let completionDate: Date?
@@ -188,9 +199,12 @@ public actor RemindersStore {
       let predicate = eventStore.predicateForReminders(in: calendars)
       eventStore.fetchReminders(matching: predicate) { reminders in
         let data = (reminders ?? []).map { reminder in
-          ReminderData(
+          let rawTitle = reminder.title ?? ""
+          return ReminderData(
             id: reminder.calendarItemIdentifier,
-            title: reminder.title ?? "",
+            title: rawTitle,
+            displayTitle: TagParsing.stripTags(from: rawTitle),
+            tags: TagParsing.extractTags(from: rawTitle),
             notes: reminder.notes,
             isCompleted: reminder.isCompleted,
             completionDate: reminder.completionDate,
@@ -208,6 +222,8 @@ public actor RemindersStore {
       ReminderItem(
         id: data.id,
         title: data.title,
+        displayTitle: data.displayTitle,
+        tags: data.tags,
         notes: data.notes,
         isCompleted: data.isCompleted,
         completionDate: data.completionDate,
@@ -244,9 +260,12 @@ public actor RemindersStore {
   }
 
   private func item(from reminder: EKReminder) -> ReminderItem {
-    ReminderItem(
+    let rawTitle = reminder.title ?? ""
+    return ReminderItem(
       id: reminder.calendarItemIdentifier,
-      title: reminder.title ?? "",
+      title: rawTitle,
+      displayTitle: TagParsing.stripTags(from: rawTitle),
+      tags: TagParsing.extractTags(from: rawTitle),
       notes: reminder.notes,
       isCompleted: reminder.isCompleted,
       completionDate: reminder.completionDate,

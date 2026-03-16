@@ -23,7 +23,8 @@ enum ShowCommand {
               names: [.short("l"), .long("list")],
               help: "Limit to a specific list",
               parsing: .singleValue
-            )
+            ),
+            .make(label: "tag", names: [.long("tag")], help: "Filter by tag", parsing: .singleValue),
           ]
         )
       ),
@@ -51,7 +52,11 @@ enum ShowCommand {
       let store = RemindersStore()
       try await store.requestAccess()
       let reminders = try await store.reminders(in: listName)
-      let filtered = ReminderFiltering.apply(reminders, filter: filter)
+      let tagFilter = values.option("tag")
+      var filtered = ReminderFiltering.apply(reminders, filter: filter)
+      if let tagFilter, !tagFilter.isEmpty {
+        filtered = filtered.filter { $0.tags.contains(tagFilter) }
+      }
       OutputRenderer.printReminders(filtered, format: runtime.outputFormat)
     }
   }
