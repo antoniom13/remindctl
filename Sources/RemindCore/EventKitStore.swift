@@ -113,6 +113,9 @@ public actor RemindersStore {
       }
     }
     reminder.url = draft.url
+    if draft.isFlagged {
+      writeIsFlagged(true, to: reminder)
+    }
     try eventStore.save(reminder, commit: true)
     return item(from: reminder)
   }
@@ -164,6 +167,9 @@ public actor RemindersStore {
     }
     if let urlUpdate = update.url {
       reminder.url = urlUpdate
+    }
+    if let flagged = update.isFlagged {
+      writeIsFlagged(flagged, to: reminder)
     }
     try eventStore.save(reminder, commit: true)
 
@@ -246,7 +252,7 @@ public actor RemindersStore {
               }
             },
             url: reminder.url,
-            isFlagged: false
+            isFlagged: (reminder.value(forKey: "flagged") as? Bool) ?? false
           )
         }
         continuation.resume(returning: data)
@@ -297,6 +303,16 @@ public actor RemindersStore {
     return calendar.date(from: components)
   }
 
+  /// Read isFlagged via KVC since the property is not in all SDK headers
+  private func readIsFlagged(from reminder: EKReminder) -> Bool {
+    (reminder.value(forKey: "flagged") as? Bool) ?? false
+  }
+
+  /// Write isFlagged via KVC since the property is not in all SDK headers
+  private func writeIsFlagged(_ value: Bool, to reminder: EKReminder) {
+    reminder.setValue(value, forKey: "flagged")
+  }
+
   private func item(from reminder: EKReminder) -> ReminderItem {
     let rawTitle = reminder.title ?? ""
     let alarms: [ReminderAlarm] = (reminder.alarms ?? []).map { ekAlarm in
@@ -320,7 +336,7 @@ public actor RemindersStore {
       listName: reminder.calendar.title,
       alarms: alarms,
       url: reminder.url,
-      isFlagged: false
+      isFlagged: readIsFlagged(from: reminder)
     )
   }
 }
