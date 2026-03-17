@@ -276,7 +276,7 @@ public actor RemindersStore {
               }
             },
             url: reminder.url,
-            isFlagged: (reminder.value(forKey: "flagged") as? Bool) ?? false,
+            isFlagged: reminder.responds(to: Selector(("isFlagged"))) ? ((reminder.value(forKey: "isFlagged") as? Bool) ?? false) : false,
             recurrence: reminder.recurrenceRules?.first.flatMap { rule -> ReminderRecurrence? in
               switch rule.frequency {
               case .daily: return .daily
@@ -337,14 +337,22 @@ public actor RemindersStore {
     return calendar.date(from: components)
   }
 
-  /// Read isFlagged via KVC since the property is not in all SDK headers
+  /// Read isFlagged via KVC — uses getter selector as key since the property
+  /// is not declared in Command Line Tools SDK headers.
   private func readIsFlagged(from reminder: EKReminder) -> Bool {
-    (reminder.value(forKey: "flagged") as? Bool) ?? false
+    guard reminder.responds(to: Selector(("isFlagged"))) else { return false }
+    return (reminder.value(forKey: "isFlagged") as? Bool) ?? false
   }
 
-  /// Write isFlagged via KVC since the property is not in all SDK headers
+  /// Write isFlagged via KVC — guarded by setter availability so the app
+  /// doesn't crash on macOS versions where the internal property layout changed.
   private func writeIsFlagged(_ value: Bool, to reminder: EKReminder) {
-    reminder.setValue(value, forKey: "flagged")
+    if reminder.responds(to: Selector(("setFlagged:"))) {
+      reminder.setValue(value, forKey: "flagged")
+    } else if reminder.responds(to: Selector(("setIsFlagged:"))) {
+      reminder.setValue(value, forKey: "isFlagged")
+    }
+    // else: silently no-op — flagged not supported on this OS version
   }
 
   private func item(from reminder: EKReminder) -> ReminderItem {
